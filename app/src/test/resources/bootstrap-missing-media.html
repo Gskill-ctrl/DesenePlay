@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head><title>DesenePlay fixture</title></head>
+<body>
+<script type="application/json" id="deseneplay-bootstrap">
+{
+  "route": "/",
+  "page": "home",
+  "titles": [
+    {
+      "id": "show-missing-media",
+      "title": "Test Show",
+      "year": 2020,
+      "duration": 60,
+      "genre": "Aventura",
+      "language": "ro",
+      "description": "Fixture show",
+      "director": "Fixture",
+      "image": "assets/images/test.webp",
+      "published": 1,
+      "slug": "test-show",
+      "channel": "Jetix",
+      "age_rating": "3+",
+      "type": "series",
+      "favorite": 0,
+      "thumb": "assets/images/test.webp",
+      "episodes": [
+        {
+          "id": 1,
+          "season": 1,
+          "number": 1,
+          "name": "Episode without a stream",
+          "runtime_seconds": 600,
+          "created_at": 0,
+          "completed": 0,
+          "available": false
+        },
+        {
+          "id": 2,
+          "season": 1,
+          "number": 2,
+          "name": "Episode with a fractional runtime",
+          "media_url": "https://media.deseneplay.com/test.mp4",
+          "runtime_seconds": 714.756,
+          "completed": 0,
+          "available": true
+        }
+      ],
+      "episode_count": 1
+    }
+  ],
+  "user": null,
+  "csrf": null
+}
+</script>
+</body>
+</html>

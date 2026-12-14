@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws the whole 10-foot surface (see ui/tvx), so the platform
+         theme only needs to keep the window dark and chrome-less. Leanback is no
+         longer a dependency: no Theme.Leanback parent, no browse fragment. -->
+    <color name="tv_window_bg">#FF0D0E15</color>
+    <color name="tv_brand_purple">#FFB49AFF</color>
+    <color name="tv_brand_purple_light">#FFF295CF</color>
+
+    <style name="Theme.DesenePlay.TV" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/tv_window_bg</item>
+        <item name="android:colorBackground">@color/tv_window_bg</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+</resources>

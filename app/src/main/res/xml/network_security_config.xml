@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">deseneplay.com</domain>
+        <domain includeSubdomains="true">media.deseneplay.com</domain>
+                <!-- REMEDIATION: Removed localhost and 127.0.0.1 - dev endpoints not needed in production -->
+                <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

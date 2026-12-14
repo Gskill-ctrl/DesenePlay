@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DesenePlay</string>
+    <string name="nav_home">Acasă</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_collections">Colecții</string>
+    <string name="nav_my_list">Lista mea</string>
+    <string name="nav_settings">Setări</string>
+    <string name="action_search">Caută</string>
+    <string name="action_watch">Vizionează</string>
+    <string name="action_add_to_list">Adaugă în listă</string>
+    <string name="action_remove_from_list">Elimină din listă</string>
+    <string name="label_age_rating">%s+</string>
+    <string name="label_season">Sezonul %d</string>
+    <string name="label_episode">Episodul %d</string>
+    <string name="label_year">%d</string>
+    <string name="empty_catalog">Niciun desen animat găsit.</string>
+    <string name="empty_my_list">Lista ta este goală.</string>
+    <string name="error_generic">Ceva nu a mers bine. Încearcă din nou.</string>
+    <string name="retry">Reîncearcă</string>
+</resources>

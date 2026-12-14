@@ -1,0 +1,31 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+*.iml
+.idea/
+.vscode/
+
+# Local machine config and signing (never commit)
+local.properties
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+!.env.example
+
+# Gradle and Android build output
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+*.aar
+*.dex
+*.class
+captures/
+
+# Local tool state and scratch work
+.scratch/
+*.log
+graphify-out/
