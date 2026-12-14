@@ -30,6 +30,8 @@ You need JDK 17 and Android SDK 34. Android Studio works too: open the repo fold
 
 On Windows, use `gradlew.bat` if `./gradlew` does not run.
 
+The workflow in `.github/workflows/ci.yml` runs the unit tests, lint, and the debug build on every push and pull request.
+
 Install the debug build on a connected phone, TV, or emulator:
 
 ```bash
