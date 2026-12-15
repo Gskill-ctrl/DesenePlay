@@ -4,22 +4,23 @@ Root package of the DesenePlay app. Four layers, dependency direction `ui → do
 
 ## ui/
 
-Composable UI + ViewModels. `ui/screens/` has one Composable per screen (Home, Catalog, Watch, Settings, MyList, Collections, Channel). `ui/viewmodel/` mirrors it — each screen has a `@HiltViewModel` exposing `StateFlow`s and calling repository methods from `viewModelScope`. `ui/components/` holds shared composables (`FilmCard`, `CatalogHero`, `ChannelTile`, `GlassButton`, `LoadingStates`, `MetadataChip`, `ChromaText`). `ui/navigation/` defines the sealed `Screen` routes and `AppNavHost`; deep links build a route via `Screen.deepLink(path)` and navigate with `popUpTo(0)` + `launchSingleTop`. `ui/tv/` is the leanback TV entry (`TvMainActivity`, `TvBrowseFragment`, `TvCardsPresenter`). `ui/theme/` — `Color.kt` is the canonical token source; `Theme.kt` exposes `DesenePlayTheme(seasonalTheme, channel, content)` wrapping `SeasonalTheme`/`ChannelTheme` overlays on a fixed dark scheme.
+Compose UI + ViewModels. `ui/screens/` has one Composable per route (Home, Catalog, Channels, Channel, Program, ShowDetail, Watch, MyList, Collections, Lobby, Cinema, Settings, ProfilePicker, CreateProfile). `ui/viewmodel/` mirrors it — each screen has a `@HiltViewModel` exposing `StateFlow`s and calling repository methods from `viewModelScope`. `ui/components/` holds shared composables (`FilmCard`, `CatalogHero`, `DesenePlayTopBar`, `ChannelWorlds`, `LoadingStates`, `PageSections`, `PhoneKit`, `ProfileAvatar`, `TextFit`). `ui/navigation/` defines the sealed `Screen` routes, `AppNavHost` and `DesenePlayShell`; deep links build a route via `Screen.deepLink(path)` and navigate with `popUpTo(0)` + `launchSingleTop`. `ui/tvx/` is the 10-foot TV shell (`TvMainActivity`, `TvxNav`, `TvxComponents`, `TvxFocus`, `TvxKeyboard`, `TvxProfileGate`, `TvxSiteShell`), with `tvx/site/` screens, `tvx/player/` (overlays, clarity effects) and `tvx/screens/`. `ui/playback/` owns the one ExoPlayer factory (`DesenePlayPlayer`). `ui/design/` — `DsColors`, `DsTypography`, `DsDimens`, `DsMotion`, `DsTheme` are the canonical tokens; `DsTheme.kt` exposes `DesenePlayTheme(seasonalTheme, channel, content)` wrapping `SeasonalTheme`/`ChannelTheme` overlays on a fixed dark scheme. `ui/icons/` is the stroke icon set.
 
 ## domain/
 
-No Android imports. `Show`, `Episode`, `Channel`, `Catalog`, `AgeRating`, `WatchHistory`. These are what repositories return and ViewModels hold.
+No Android imports. `Show`, `Episode`, `Channel`, `Catalog`, `Community`, `Profile`, `Program`, `AgeRating`, `WatchHistory`, under `domain/models/`. These are what repositories return and ViewModels hold.
 
 ## data/
 
-- `data/remote/`: `RemoteDataSource` interface + `HtmlBootstrapFetcher`, which parses the `deseneplay-bootstrap` JSON blob out of HTML.
-- `data/repository/`: `CatalogRepository` (in-memory + Room cache, 24h freshness, background refresh on `SupervisorJob() + Dispatchers.IO`), `EpisodeRepository`, `FavoritesRepository`, `CollectionsRepository`. All `@Singleton`, constructor-injecting the DAOs they need plus `RemoteDataSource` and `DataStorePrefs`.
-- `data/local/`: `DesenePlayDatabase` (Room), `Converters`, `ShowDao`/`EpisodeDao`/`FavoriteDao`/`WatchHistoryDao`, entities under `data/local/entities/`, `DataStorePrefs` under `data/local/prefs/`. Entity↔domain conversion is via top-level extension functions (`toDomain()`, `toEntity()`, `toEpisode()`).
-- `data/dto/`: wire DTOs (`BootstrapRawDto`, `EpisodeRawDto`, `TitleRawDto`, `UserRawDto`).
+- `data/remote/`: `RemoteDataSource` interface + `HtmlBootstrapFetcher`, which parses the `deseneplay-bootstrap` JSON blob out of HTML; `MediaUrlFetcher`/`MediaUrlSource` resolve stream URLs; `RobotsPolicy` gates ingestion, `SiteCookieJar` keeps the site session.
+- `data/parser/`: `BootstrapParser`, `ProgramParser`, `CommunityParser`; wire DTOs (`BootstrapRawDto`, `ProgramRawDto`) under `data/parser/dto/`.
+- `data/repository/`: `CatalogRepository` (in-memory + Room cache, 24h freshness, background refresh on `SupervisorJob() + Dispatchers.IO`), `EpisodeRepository`, `FavoritesRepository`, `CollectionsRepository`, `CommunityRepository`, `ProfileRepository`, `ProgramRepository`. All `@Singleton`, constructor-injecting the DAOs they need plus `RemoteDataSource` and `DataStorePrefs`.
+- `data/local/`: `DesenePlayDatabase` (Room), `Converters`, DAOs under `data/local/dao/`, entities under `data/local/entities/`, `DataStorePrefs` under `data/local/prefs/`. Entity↔domain conversion is via top-level extension functions (`toDomain()`, `toEntity()`, `toEpisode()`).
+- `data/image/`: `ImageTrace`, the Coil logging hook.
 
 ## di/
 
-Hilt modules (`AppModule`, `RepositoryModule`, `DatabaseModule`) binding repositories, DAOs, and the `RemoteDataSource`.
+Hilt modules (`AppModule`, `NetworkModule`) binding repositories, DAOs, and the `RemoteDataSource`.
 
 ## Conventions
 

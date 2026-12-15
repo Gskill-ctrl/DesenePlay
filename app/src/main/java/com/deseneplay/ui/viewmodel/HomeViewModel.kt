@@ -11,6 +11,7 @@ import com.deseneplay.domain.models.Catalog
 import com.deseneplay.domain.models.Episode
 import com.deseneplay.domain.models.ProgramLive
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -59,6 +60,7 @@ class HomeViewModel @Inject constructor(
      * back to a catalog show, so the request now waits until the catalog is in
      * memory and the first frames are drawn.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     val liveNow: StateFlow<List<ProgramLive>> = catalog
         .filter { it.shows.isNotEmpty() }
         .take(1)

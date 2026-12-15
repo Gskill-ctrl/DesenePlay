@@ -3,8 +3,6 @@ pluginManagement {
         google()
         mavenCentral()
         gradlePluginPortal()
-        maven("https://maven.google.com/")
-        maven("https://repo1.maven.org/maven2/")
     }
 }
 

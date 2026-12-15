@@ -30,7 +30,7 @@ You need JDK 17 and Android SDK 34. Android Studio works too: open the repo fold
 
 On Windows, use `gradlew.bat` if `./gradlew` does not run.
 
-The workflow in `.github/workflows/ci.yml` runs the unit tests, lint, and the debug build on every push and pull request.
+The workflow in `.github/workflows/ci.yml` runs the unit tests, lint, and both the debug and release builds on every push and pull request. Pushing a `v*` tag that matches `versionName` publishes an unsigned release APK through `.github/workflows/release.yml`.
 
 Install the debug build on a connected phone, TV, or emulator:
 
@@ -51,7 +51,7 @@ The project is one Gradle module, `:app`, at the repo root. The build is in `bui
 | `app/src/main/java/com/deseneplay/data/` | Site fetch, Room cache, and repositories |
 | `app/src/main/java/com/deseneplay/di/` | Hilt wiring |
 | `app/src/test/` and `app/src/androidTest/` | Unit tests and instrumented UI tests |
-| `docs/` | UI map, performance notes, audits, and screenshots |
+| `docs/` | UI map, performance notes, the ingestion ADR, and screenshots |
 
 Key facts for a new reader:
 

@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      test:
+        patterns: ["junit*", "org.jetbrains.kotlin:kotlin-test*", "io.mockk*", "org.robolectric*"]
+      compose:
+        patterns: ["androidx.compose*", "com.google.dagger*"]

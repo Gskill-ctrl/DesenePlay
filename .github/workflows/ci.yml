@@ -1,4 +1,4 @@
-name: Build
+name: CI
 
 on:
   push:
@@ -6,18 +6,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read-only: this workflow proves the app builds, it never publishes.
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Unit tests, lint and debug build
+    name: Test, lint and build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Check out the repo
@@ -32,16 +33,30 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      # A missing gradle/wrapper/gradle-wrapper.jar breaks every ./gradlew
+      # call below with an opaque "Could not find or load main class" error.
+      # Fail here, with the real reason, instead of three steps later.
+      - name: Check the Gradle wrapper
+        run: |
+          set -euo pipefail
+          test -f gradle/wrapper/gradle-wrapper.jar
+          test -x gradlew
+          ./gradlew --version
 
-      - name: Run lint
-        run: ./gradlew --no-daemon :app:lintDebug
+      # One invocation: configuration happens once and lint runs against the
+      # same build the tests and APKs come from.
+      # assembleRelease is here on purpose: release is minified with R8 in full
+      # mode, and that path (proguard rules, missing classes, resource
+      # shrinking) is only exercised by a release build.
+      - name: Unit tests, lint, debug and release builds
+        run: >
+          ./gradlew --no-daemon --stacktrace
+          :app:testDebugUnitTest
+          :app:lintDebug
+          :app:assembleDebug
+          :app:assembleRelease
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon :app:assembleDebug
-
-      - name: Keep test and lint reports
+      - name: Keep reports and APKs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -49,4 +64,6 @@ jobs:
           path: |
             app/build/reports/tests/testDebugUnitTest
             app/build/reports/lint-results-debug.html
+            app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
+          retention-days: 14

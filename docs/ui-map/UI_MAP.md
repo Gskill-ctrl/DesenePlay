@@ -1583,10 +1583,11 @@ contains what the row claims:
 | `SiteState.kt:29` | `route.startsWith("show_detail/") -> Screen.Catalog.route` |
 | `TvxPlayerScreen.kt:162` | `onBack = { navController.popBackStack() }` |
 
-## 11. Drift report — where this map contradicts `android/docs/interaction-audit.md`
+## 11. Drift report — where this map contradicts the older audits
 
-The audit is dated 2026-10-25 and describes build `a757bb6` with a Leanback browse shell. It is kept as
-history; every bullet below is a place where it no longer describes the code.
+The audits this section answers are dated 2026-10-25 and describe build `a757bb6` with a Leanback browse
+shell. They are not part of this repo; every bullet below is a place where that description no longer
+matches the code, kept here so the same drift is not reintroduced.
 
 - **Home's component set is different.** The audit's H1–H9 describe `CatalogHero`, four `QuickCard`s and
   `FilmCard` shelves. `HomeScreen` renders none of them: it uses `PhoneCta` on a billboard, a

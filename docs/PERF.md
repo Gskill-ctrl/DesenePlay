@@ -85,7 +85,7 @@ next attempt should target the render path instead.
 | --- | --- | --- |
 | `SiteCard` takes a budget draw path behind `LocalLightweightGraphics`: one cached outline, rounded clip in the layer instead of `clipPath` per draw, no resting ring stroke, and the focused ring drawn without the `PathOperation.Difference` cut | **baseline: not captured on sabrina in this round** → result: not measured | **pending measurement — revert if neutral.** The change is gated to `Grafică ușoară` (default on for budget SoCs and for the QA override), so flagship and phone rendering are untouched either way. Do not record it as a win until `gfxinfo` on physical sabrina shows jank or p50 frame time moving by more than the run-to-run spread. |
 
-What the profile pointed at, from `perf-report-1-sabrina.md`: ~49% of scroll CPU is
+What the sabrina profile (Chromecast with Google TV) pointed at: ~49% of scroll CPU is
 `libhwui` + `libGLES_mali` against ~11% for app Kotlin, and the signature is
 rounded-rectangle tessellation and clip stacks. That makes the render path the
 only lever with headroom left after the two composition-phase changes above
@@ -108,11 +108,10 @@ it measures inside the spread, revert it rather than keep it as hygiene.
 
 ## Blocked — on-device numbers
 
-**Resolved.** Physical hardware became available and the device work is written
-up in three reports: `perf-report-1-sabrina.md` (Chromecast with Google TV,
-the reference stick), `perf-report-2-avd.md` (the TV AVD — unusable, it
-terminates whenever this app launches), `perf-report-3-nx741j.md` (flagship
-phone, the ceiling reference).
+**Resolved.** Physical hardware became available and the device work was run on
+three targets: the Chromecast with Google TV (the reference stick), the TV AVD
+(unusable — it terminates whenever this app launches) and a flagship phone (the
+ceiling reference). The stick's numbers are the ones quoted below.
 
 The short version, measured on sabrina in a **release** build:
 
@@ -163,8 +162,7 @@ stick is needed to confirm the device-level gain.
 > showed the stick is render-bound, not recomposition-bound: `libhwui` 32.8% +
 > `libGLES_mali` 16.2% of scroll CPU against 11.3% for the app's own Kotlin. The
 > containers below are still worth fixing — they are strictly less work — but
-> they will not make scrolling smooth on the stick. See
-> `perf-report-1-sabrina.md`.
+> they will not make scrolling smooth on the stick. See the device numbers above.
 
 `SiteTicker` was one of **11** hot containers that cannot skip for this single
 reason. These are the remaining ones, all confirmed by compiler metrics and by

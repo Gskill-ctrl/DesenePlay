@@ -10,6 +10,7 @@ import com.deseneplay.domain.models.ViewerProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +52,7 @@ class ProfileViewModel @Inject constructor(
     private val _profileError = MutableStateFlow<String?>(null)
     val profileError: StateFlow<String?> = _profileError
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val session: StateFlow<Session> = repository.activeProfileId
         .mapLatest { profileId ->
             val profiles = repository.profiles()

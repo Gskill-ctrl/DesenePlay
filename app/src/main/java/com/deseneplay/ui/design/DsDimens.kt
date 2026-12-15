@@ -40,7 +40,7 @@ object DsSpace {
  *
  * Phone and TV agree on the card aspect ratios, the content grid and the
  * elevation ramp; the TV-only entry metrics are the safe area and rail from the
- * wireframe reference (`docs/wireframe-reference.md`).
+ * 10-foot wireframe spec.
  */
 object DsLayout {
     /** `.card-art` aspect on desktop/TV. */

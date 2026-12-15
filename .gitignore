@@ -29,3 +29,18 @@ captures/
 .scratch/
 *.log
 graphify-out/
+
+# Internal working notes. They describe the private source checkout and are not
+# part of the public release. Keep this list in step with the $blocked set in
+# tools/sync-public.ps1 over there, or the next sync copies them back in.
+/docs/loop-*.md
+/docs/qa-summary.md
+/docs/onboarding.md
+/docs/public-sync.md
+/docs/network-profile.md
+/docs/wireframe-reference.md
+/docs/tvx-handoff-conformance.md
+/docs/ui-polish-ab.md
+/docs/perf-report-*.md
+/docs/*-audit*.md
+

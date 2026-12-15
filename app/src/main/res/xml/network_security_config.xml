@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext is denied everywhere except the two DesenePlay hosts, which are the
+  only origins the app talks to (see data/parser/BootstrapParser.kt and
+  data/remote/HtmlBootstrapFetcher.kt). Everything else is HTTPS-only, so an
+  http:// URL that leaks in from the site or a redirect fails closed instead of
+  being fetched in the clear.
+-->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">deseneplay.com</domain>
         <domain includeSubdomains="true">media.deseneplay.com</domain>
-                <!-- REMEDIATION: Removed localhost and 127.0.0.1 - dev endpoints not needed in production -->
-                <trust-anchors>
+        <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </domain-config>
-    <base-config cleartextTrafficPermitted="true">
+    <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

@@ -4,18 +4,18 @@ Ingests DesenePlay.com, persists to Room, and serves domain objects. Dependency 
 
 ## Ingestion
 
-`data/remote/` — `RemoteDataSource` is the ingestion interface; `HtmlBootstrapFetcher` is the HTML implementation that extracts the `<script id="deseneplay-bootstrap">` JSON blob (85 shows with full episode lists). Wire DTOs (`BootstrapRawDto`, `EpisodeRawDto`, `TitleRawDto`, `UserRawDto`) deserialize this blob.
+`data/remote/` — `RemoteDataSource` is the ingestion interface; `HtmlBootstrapFetcher` is the HTML implementation that extracts the `<script id="deseneplay-bootstrap">` JSON blob (85 shows with full episode lists). `MediaUrlFetcher`/`MediaUrlSource` resolve stream URLs, `RobotsPolicy` gates what may be fetched, `SiteCookieJar` keeps the site session. Wire DTOs (`BootstrapRawDto`, `ProgramRawDto`) under `data/parser/dto/` deserialize the blob.
 
 ## Repositories
 
-`data/repository/` — four `@Singleton` repositories, each constructor-injecting the DAOs it needs plus `RemoteDataSource` and `DataStorePrefs`:
+`data/repository/` — seven `@Singleton` repositories, each constructor-injecting the DAOs it needs plus `RemoteDataSource` and `DataStorePrefs`:
 
 - `CatalogRepository` — the core. `getCatalog()` returns a `Flow<Catalog>` serving the in-memory cache when fresh (< 24h, `TWENTY_FOUR_HOURS`), falling back to Room for partial offline, and refreshing in the background on `SupervisorJob() + Dispatchers.IO`. `refreshCatalog()` is `suspend`; on failure it returns the cached/local catalog rather than throwing. Also `getShow(identifier)`, `search(query)`, `filterByChannel(channel)`.
-- `EpisodeRepository`, `FavoritesRepository`, `CollectionsRepository` — per-feature persistence.
+- `EpisodeRepository`, `FavoritesRepository`, `CollectionsRepository`, `CommunityRepository`, `ProfileRepository`, `ProgramRepository` — per-feature persistence.
 
 ## Persistence
 
-`data/local/` — `DesenePlayDatabase` (Room 2.6.1) with DAOs `ShowDao`, `EpisodeDao`, `FavoriteDao`, `WatchHistoryDao`; entities under `data/local/entities/`; `Converters` for type mapping; `DataStorePrefs` (DataStore 1.1.0) under `data/local/prefs/` for non-ORM state (e.g. `lastCatalogRefresh`).
+`data/local/` — `DesenePlayDatabase` (Room 2.6.1) with DAOs under `data/local/dao/` (`ShowDao`, `EpisodeDao`, `FavoriteDao`, `WatchHistoryDao`, `ProfileDao`, `ProgramDao`); entities under `data/local/entities/`; `Converters` for type mapping; `DataStorePrefs` (DataStore 1.1.0) under `data/local/prefs/` for non-ORM state (e.g. `lastCatalogRefresh`).
 
 Entity↔domain conversion uses top-level extension functions in `data/local/`: `toDomain()`, `toEntity()`, `toEpisode()`. Never construct entities directly outside this layer.
 
