@@ -1,4 +1,12 @@
 version: 2
+
+# Actions only. The Gradle ecosystem is deliberately left out: every current
+# AndroidX and Hilt release requires AGP 9.x, and this project is on AGP 8.2.2 /
+# Kotlin 1.9.22 / compileSdk 34. Dependabot's gradle PRs therefore cannot compile
+# here by construction (navigation-compose 2.10.x: "requires Android Gradle
+# plugin 9.1.0 or higher"; Hilt: "only compatible with AGP 9.0.0 or higher"), and
+# five permanently-red PRs are worse than no PRs. Re-add the `gradle` block below
+# once the toolchain migration lands.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -7,14 +15,3 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-
-  - package-ecosystem: gradle
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      test:
-        patterns: ["junit*", "org.jetbrains.kotlin:kotlin-test*", "io.mockk*", "org.robolectric*"]
-      compose:
-        patterns: ["androidx.compose*", "com.google.dagger*"]
