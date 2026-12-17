@@ -107,7 +107,7 @@ class SiteRecompositionCostTest {
         compose.setContent {
             DesenePlayTvTheme {
                 if (tick.intValue >= 0) {
-                    CalNonSkippable(items = listOf("a", "b"))
+                    CalNonSkippable(payload = CalPayload("a"))
                     CalSkippable(count = 2)
                     Box(Modifier.fillMaxSize())
                 }
@@ -149,10 +149,13 @@ class SiteRecompositionCostTest {
 }
 
 @Composable
-private fun CalNonSkippable(items: List<String>) {
+private fun CalNonSkippable(payload: CalPayload) {
     Log.d("Recomp", "CalNonSkippable")
-    Box(Modifier.fillMaxSize()) { items.forEach { CalText(it) } }
+    Box(Modifier.fillMaxSize()) { CalText(payload.label) }
 }
+
+/** No [equals]: every flip hands over a value that is unequal under `==` and `===`. */
+private class CalPayload(val label: String)
 
 @Composable
 private fun CalSkippable(count: Int) {

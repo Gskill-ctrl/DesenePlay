@@ -21,7 +21,7 @@ The screenshots show the TV version. The phone version has the same channels, se
 
 ## Build it
 
-You need JDK 17 and Android SDK 34. Android Studio works too: open the repo folder and run the `app` configuration.
+You need JDK 17 and Android SDK 34. The project builds with Gradle 9.3.1 (through the wrapper), Android Gradle Plugin 9.1.1, and Kotlin 2.2.10. Android Studio works too: open the repo folder and run the `app` configuration.
 
 ```bash
 ./gradlew assembleDebug

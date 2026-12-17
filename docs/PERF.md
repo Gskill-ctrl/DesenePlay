@@ -16,6 +16,14 @@ the property is set, so a normal build is unaffected. The CSV's `skippable`
 column is the whole story: a composable that cannot skip re-runs its body every
 time its parent's group runs, no matter how little changed.
 
+The files (`app-composables.csv`, `app-composables.txt`, `app-classes.txt`) only
+appear on a real compilation: add `--rerun-tasks`, or the task is up to date and
+nothing is written. Empty output was also the symptom of a Kotlin execution
+strategy that cannot load the Compose compiler plugin options, which is why
+`gradle.properties` pins `kotlin.compiler.execution.strategy=in-process`.
+`CalNonSkippable` and `CalSkippable` live in test sources, so they are not in this
+report; the positive control below covers them.
+
 **2. Headless recomposition counter — `SiteRecompositionCostTest`.**
 
 ```
@@ -30,6 +38,16 @@ The test carries its own positive control (`CalNonSkippable` must read 5,
 `CalSkippable` must read 0). Without it a broken counter reports 0 for every
 component and every guard passes for free — which is exactly what happened on
 the first version of this harness, see the rejected attempts below.
+
+**Positive control under strong skipping.** Compiler metrics mark the old
+list-based calibration composables `restartable skippable ... unstable items:
+List<String>` under Kotlin 2.2.10, and both skipped: the control read 0 against
+the expected 5. `CalNonSkippable` now takes a `CalPayload` class with no
+`equals` override, so every flip passes a value that is unequal under both `==`
+and `===` and strong skipping cannot skip it. Measured: `CalNonSkippable` reads
+5 and `CalSkippable` reads 0, while the two real guards (`SiteTicker`,
+`PhoneTicker`) stay at 0 and both are `restartable skippable` with only stable
+parameters in the metrics, so those numbers are not vacuous.
 
 **3. On-device frames — `dumpsys gfxinfo com.deseneplay`.** Not run to
 completion this pass; see the blocked section.
@@ -102,7 +120,7 @@ it measures inside the spread, revert it rather than keep it as hygiene.
 | --- | --- | --- |
 | Fix the "shimmer storm": `DsShimmer` owns an unbounded `rememberInfiniteTransition` and reads it in the body | churn measured real: **60 snapshot writes per 60 frames**, one per frame forever | **dead code.** `DsShimmer` is reached only from `FilmCard.CardArt`, and `FilmCard` has no caller outside its own `@Preview`. The live cards are `PhonePosterCard`, `SitePosterCard`, `TvxFilmCard`, all `AsyncImage`, all already skippable. Nothing to fix. |
 | Add missing `key =` to `SiteHomeScreen`'s lazy lists | — | **false positive.** The scan matched files without the string `key = `; that `LazyColumn` is built from singleton `item {}` blocks, which need no keys. |
-| Enable Compose strong skipping mode | build fails | Compose compiler 1.5.8 rejects it: `error: unsupported plugin option: ...enableStrongSkippingMode`. It needs a newer compiler, i.e. a Kotlin 2.x migration — a different piece of work, not a perf tweak. The flag was removed rather than left as a trap. |
+| Enable Compose strong skipping mode | build fails (pre-migration) | Compose compiler 1.5.8 rejected it: `error: unsupported plugin option: ...enableStrongSkippingMode`. It is now simply what Kotlin 2.2's Compose compiler does by default; nothing to enable. Side effect: the old list-based positive control skips like everything else, so the control takes a `CalPayload` with no `equals` (see the instruments section). |
 | Count allocated bytes per recomposition as the metric | `SiteTicker` 71,922 → 71,978 B/flip | **neutral, and uninformative.** The floor for an empty parent was 19,551 B/flip and a skippable sibling measured 12,211 — below the floor. The instrument's noise is larger than the thing being measured, so it cannot attribute anything. Replaced by the identity test, which can. |
 | Route the component under test through a `@Composable` lambda parameter | reported `SiteTicker runs=0` before any fix | **the harness was wrong, not the app.** A non-inline composable lambda forms its own group, which skips on unchanged captures and shields the child. Every zero measured that way was meaningless. Fixed by writing the component directly in the body that reads `tick`, then adding the positive control. |
 

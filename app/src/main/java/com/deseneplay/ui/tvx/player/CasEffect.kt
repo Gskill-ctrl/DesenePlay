@@ -82,20 +82,14 @@ private class CasShaderProgram(
         }
     }
 
-    private fun withProgram(block: GlProgram.() -> Unit) {
-        val p = glProgram ?: throw IllegalStateException("CasShaderProgram not initialized")
-        p.block()
-    }
-
     override fun configure(inputWidth: Int, inputHeight: Int): Size {
+        val program = glProgram ?: throw IllegalStateException("CasShaderProgram not initialized")
         try {
-            withProgram {
-                use()
-                setFloatsUniform(
-                    "uTexelSize",
-                    floatArrayOf(1f / inputWidth, 1f / inputHeight),
-                )
-            }
+            program.use()
+            program.setFloatsUniform(
+                "uTexelSize",
+                floatArrayOf(1f / inputWidth, 1f / inputHeight),
+            )
         } catch (e: GlUtil.GlException) {
             throw VideoFrameProcessingException(e)
         }
@@ -105,13 +99,12 @@ private class CasShaderProgram(
     }
 
     override fun drawFrame(texId: Int, presentationTimeUs: Long) {
+        val program = glProgram ?: throw IllegalStateException("CasShaderProgram not initialized")
         try {
-            withProgram {
-                use()
-                setSamplerTexIdUniform("uTexSampler", texId, 0)
-                bindAttributesAndUniforms()
-                GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
-            }
+            program.use()
+            program.setSamplerTexIdUniform("uTexSampler", texId, 0)
+            program.bindAttributesAndUniforms()
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         } catch (e: GlUtil.GlException) {
             throw VideoFrameProcessingException(e, presentationTimeUs)
         }

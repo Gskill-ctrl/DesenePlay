@@ -1,8 +1,8 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
-    id("dagger.hilt.android.plugin")
+    id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
 }
 
@@ -28,29 +28,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-        // Opt-in Compose compiler diagnostics: -PcomposeMetrics=<dir>.
-        // Absent by default, so no build flag changes for normal work. It writes
-        // the skippability tables that docs/PERF.md is measured from:
-        //   ./gradlew :app:compileDebugKotlin -PcomposeMetrics=%TEMP%\cx
-        // Strong skipping mode was tried and is not available here: Compose
-        // compiler 1.5.8 rejects the plugin option outright
-        // ("unsupported plugin option ...enableStrongSkippingMode"), so a flag
-        // for it would only break the build.
-        val metricsDir = (project.findProperty("composeMetrics") as String?)
-        if (metricsDir != null) {
-            freeCompilerArgs = freeCompilerArgs + listOf(
-                "-P",
-                "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=$metricsDir",
-                "-P",
-                "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=$metricsDir",
-            )
-        }
-    }
-    ksp {
-        arg("room.schemaLocation", "$projectDir/schemas")
-    }
 
     buildTypes {
         release {
@@ -68,10 +45,6 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.8"
     }
 
     packaging {
@@ -97,13 +70,30 @@ android {
     sourceSets {
         getByName("test") {
             // Shared with the device tests: the same real Room harness.
-            java.srcDir("src/sharedTest/java")
+            kotlin.directories += "src/sharedTest/java"
             // The migration test reads the exported Room schemas.
-            resources.srcDir("$projectDir/schemas")
+            resources.directories += "$projectDir/schemas"
         }
         getByName("androidTest") {
-            java.srcDir("src/sharedTest/java")
+            kotlin.directories += "src/sharedTest/java"
         }
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// Opt-in Compose compiler diagnostics: -PcomposeMetrics=<dir>.
+// Absent by default, so no build flag changes for normal work. It writes
+// the skippability tables that docs/PERF.md is measured from:
+//   ./gradlew :app:compileDebugKotlin -PcomposeMetrics=%TEMP%\cx
+composeCompiler {
+    val metricsDir = providers.gradleProperty("composeMetrics")
+    if (metricsDir.isPresent) {
+        val outputDir = file(metricsDir.get())
+        metricsDestination.set(outputDir)
+        reportsDestination.set(outputDir)
     }
 }
 
@@ -133,13 +123,13 @@ dependencies {
     // would rightly call the manifest broken.
     implementation(libs.startup.runtime)
 
-    implementation("com.google.dagger:hilt-android:2.51.1")
-    ksp("com.google.dagger:hilt-android-compiler:2.51.1")
+    implementation("com.google.dagger:hilt-android:2.59.2")
+    ksp("com.google.dagger:hilt-android-compiler:2.59.2")
     implementation("androidx.hilt:hilt-navigation-compose:1.1.0")
 
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.room:room-runtime:2.7.2")
+    implementation("androidx.room:room-ktx:2.7.2")
+    ksp("androidx.room:room-compiler:2.7.2")
 
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
@@ -159,7 +149,10 @@ dependencies {
 
     // Testing
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlin:kotlin-test:1.9.22")
+    // JUnit 4 flavour of kotlin-test. AGP's built-in Kotlin does not set the
+    // test-framework attribute, so the virtual kotlin-test module resolves to
+    // its framework-less JVM variant, which has no kotlin.test.Test.
+    testImplementation(libs.kotlin.test.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation("io.mockk:mockk:1.13.8")
     // Robolectric runtime tests: the real screens, view model, Room database

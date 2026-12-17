@@ -16,6 +16,7 @@ keystore.properties
 
 # Gradle and Android build output
 .gradle/
+.kotlin/
 build/
 app/build/
 *.apk

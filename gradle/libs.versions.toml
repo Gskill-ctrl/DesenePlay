@@ -1,11 +1,11 @@
 [versions]
-agp = "8.2.2"
-kotlin = "1.9.22"
+agp = "9.1.1"
+kotlin = "2.2.10"
+ksp = "2.3.10"
 composeBom = "2024.02.00"
-composeCompiler = "1.5.8"
 navigationCompose = "2.7.7"
-hiltAndroid = "2.51.1"
-room = "2.6.1"
+hiltAndroid = "2.59.2"
+room = "2.7.2"
 coil = "2.5.0"
 media3 = "1.4.1"
 okhttp = "4.12.0"
@@ -19,18 +19,18 @@ datastore = "1.1.0"
 material3 = "1.11.0"
 hiltNavigationCompose = "1.1.0"
 junit = "4.13.2"
-kotlinTest = "1.9.22"
+kotlinTest = "2.2.10"
 mockk = "1.13.8"
 composeUiTestJunit4 = "1.5.4"
 composeUiTestManifest = "1.5.4"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlin-dsl = { id = "org.jetbrains.kotlin.plugin.dsl", version.ref = "kotlin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hiltAndroid" }
-ksp = { id = "com.google.devtools.ksp", version = "1.9.22-1.0.17" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -62,4 +62,5 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlinTest" }
+kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlinTest" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
