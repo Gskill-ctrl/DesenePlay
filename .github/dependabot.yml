@@ -1,5 +1,11 @@
 version: 2
 
+# Actions only. The Gradle ecosystem was re-enabled after the AGP 9 migration,
+# and the first grouped bump (23 updates: AGP 9.5.3, Hilt 2.61, Compose BOM
+# 2026.12, Kotlin 2.5 test libs, Gradle wrapper 9.9.4) failed before compiling:
+# the Hilt plugin marker did not resolve, and the AndroidX bumps target a newer
+# compileSdk/Kotlin than this project pins. Gradle dependencies move together
+# with the toolchain, so the bot stays off that ecosystem.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -7,15 +13,4 @@ updates:
       interval: weekly
     groups:
       actions:
-        patterns: ["*"]
-
-  # The gradle ecosystem was paused on the old toolchain (AGP 8.2.2 could not
-  # build any current AndroidX or Hilt release). With AGP 9 and Kotlin 2.2 it
-  # is live again; one grouped PR per week keeps updates reviewable.
-  - package-ecosystem: gradle
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      gradle:
         patterns: ["*"]
